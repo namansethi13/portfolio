@@ -31,3 +31,45 @@ export async function fetchProfile<T = any>(): Promise<FetchResult<T>> {
   const response = await fetch(`${API_BASE_URL}/profile/`);
   return handleResponse(response);
 }
+
+export interface Experience {
+  id: number;
+  role: string;
+  company: string;
+  period: string;
+  description: string[];
+}
+
+export interface Project {
+  id: number;
+  name: string;
+  description: string;
+  tech_stack: string[];
+  link: string;
+  github_url: string;
+  image: string;
+}
+
+export interface Education {
+  id: number;
+  degree: string;
+  institution: string;
+  period: string;
+  cgpa: string;
+}
+
+export interface Technology {
+  id: number;
+  name: string;
+  logo_url: string;
+}
+
+async function fetchList<T>(path: string): Promise<FetchResult<T[]>> {
+  const response = await fetch(`${API_BASE_URL}/${path}/`);
+  return handleResponse(response);
+}
+
+export const fetchExperience = () => fetchList<Experience>("experience");
+export const fetchProjects = () => fetchList<Project>("projects");
+export const fetchEducation = () => fetchList<Education>("education");
+export const fetchTechnologies = () => fetchList<Technology>("technologies");
