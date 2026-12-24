@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   createBrowserRouter,
+  LoaderFunctionArgs,
   RouterProvider,
 } from "react-router-dom";
 
@@ -11,6 +12,8 @@ import BlogLayout from './BlogLayout.tsx'
 import BlogList from './BlogList.tsx';
 import BlogPost from './BlogPost.tsx';
 import BlogError from './BlogError.tsx';
+import ListStatus from './components/ListStatus';
+import Reveal from './components/Reveal';
 import { fetchBlogPosts, fetchBlogPost } from './services/service';
 async function load_posts(){
   const { error, data } = await fetchBlogPosts();
@@ -18,8 +21,8 @@ async function load_posts(){
 }
 
 
-async function load_post({params}: any){
-  const { error, data } = await fetchBlogPost(params.id);
+async function load_post({ params }: LoaderFunctionArgs) {
+  const { error, data } = await fetchBlogPost(params.id!);
   return [error, data];
 }
 
@@ -34,6 +37,8 @@ const router = createBrowserRouter([
     path: '/blog',
     element: <BlogLayout/>,
     errorElement: <BlogError />,
+    // Shown while the first request to the API runs.
+    hydrateFallbackElement: <BlogLayout><ListStatus status="loading" /></BlogLayout>,
     children: [
       {
         index: true,
@@ -54,6 +59,8 @@ const rootElement = document.getElementById('root')!;
 const root = createRoot(rootElement);
 root.render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <Reveal>
+      <RouterProvider router={router} />
+    </Reveal>
   </StrictMode>
 );

@@ -7,26 +7,26 @@ import Education from './components/Education'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import CTA from './components/CTA'
+import { useHashTarget } from './hooks/useHashTarget'
+
 function App() {
-  const text = "Contact Me!";
-  const onClick = () => {
-    window.open("mailto:namansethi1328@gmail.com");
-  }
+  useHashTarget();
 
   return (
-    <div className='flex relative flex-col items-center justify-center overflow-x-hidden bg-linear-to-r from-[#0A0A0A] via-[#252525] to-[#0A0A0A]  pb-20 lg:pb-0'>
-      <div className="w-full h-full max-w-[1280px] flex justify-center items-center flex-col">
+    <>
       <Navbar />
-      <Hero/>
-      <TechList/>
-      <Experience/>
-      <Projects/>
-      <Education/>
-      <CTA text={text} onClick={onClick} />
-      <Footer/>
-
-      </div>
-    </div>
+      <main className="page">
+        <Hero />
+        <TechList />
+        <Experience />
+        <Projects />
+        <Education />
+        <div className="border-t border-line py-16 md:py-24">
+          <CTA text="Contact Me!" href="mailto:namansethi1328@gmail.com" className="text-2xl md:text-3xl font-medium tracking-tight" />
+        </div>
+      </main>
+      <Footer />
+    </>
   )
 }
 

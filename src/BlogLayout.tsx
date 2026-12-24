@@ -1,15 +1,17 @@
+import { ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 import Footer from './components/Footer'
-export default function BlogLayout() {
+import Navbar from './components/Navbar'
+
+// Without children it renders the matched blog route.
+export default function BlogLayout({ children }: { children?: ReactNode }) {
   return (
-    < >
-    <section className='flex relative flex-col items-center justify-center overflow-x-hidden bg-linear-to-r from-[#0A0A0A] via-[#252525] to-[#0A0A0A] pb-20 lg:pb-0'>
-    <div className="w-full h-full max-w-[1600px] flex items-center flex-col">
-      <Outlet />
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="page flex-1 pt-12 pb-16 md:pt-20 md:pb-24">
+        {children ?? <Outlet />}
+      </main>
+      <Footer />
     </div>
-      <Footer/>
-    
-    </section>
-    </>
   );
 }

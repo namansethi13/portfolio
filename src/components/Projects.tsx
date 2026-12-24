@@ -1,63 +1,66 @@
-import {faGithub} from "@fortawesome/free-brands-svg-icons"
-import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 import { fetchProjects } from "../services/service";
 import { useApiList } from "../hooks/useApiList";
 import ListStatus from "./ListStatus";
 
-  
-  export default function ProjectsSection() {
-    const { items: projects, status } = useApiList(fetchProjects);
+export default function ProjectsSection() {
+  const { items: projects, status } = useApiList(fetchProjects);
 
-    return (
-        <div className="w-full h-full  " id="projects">
-      <div className="mt-16 w-full max-w-4xl mx-auto px-6 ">
-        <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-12">Projects</h2>
-        <ListStatus status={status} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projects.map((project) => (
-            <a
-              key={project.id}
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative bg-black p-4 rounded-lg shadow-lg transform hover:scale-105 transition duration-300 overflow-hidden group"
-            >
-              <div className="relative w-full h-40 md:h-48 rounded-lg overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.name}
-                  className="absolute inset-0 w-full h-full object-cover opacity-80 hover:opacity-100 transition-opacity duration-300"  
-                />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                  <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-4xl text-white" />
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="text-xl md:text-2xl font-semibold text-white">{project.name} {project.github_url && ( 
-                  <button onClick={(e) => {
-                    e.preventDefault();
-                    window.open(project.github_url, "_blank");
-                  }} className="float-right">
-                   <FontAwesomeIcon icon={faGithub} className="text-3xl text-light cursor-pointer" />
-                  </button>
-                )}</h3>
-                <p className="text-gray-300 mt-2">{project.description}</p>
-                <div className="flex flex-wrap mt-4">
-                  {project.tech_stack.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className="bg-gray-800 text-gray-300 px-3 py-1 rounded-full text-sm mr-2 mb-2"
-                    >
-                      {tech}
-                    </span>
+  return (
+    <section id="projects" className="border-t border-line pt-12 pb-16 md:pt-16 md:pb-24">
+      <h2 className="section-title mb-8 md:mb-10">Projects</h2>
+      <ListStatus status={status} />
+      <ul className="space-y-14 md:space-y-16">
+        {projects.map((project) => {
+          const image = project.image && (
+            <img
+              src={project.image}
+              alt=""
+              loading="lazy"
+              className="aspect-[2/1] w-full rounded-sm border border-line bg-surface object-cover object-top opacity-85 group-hover:opacity-100 transition-opacity duration-200"
+            />
+          );
+          return (
+            <li key={project.id} className="group grid gap-x-10 gap-y-5 md:grid-cols-2 md:items-start">
+              {/* The title is the link for keyboards and screen readers. */}
+              {project.link ? (
+                <a href={project.link} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+                  {image}
+                </a>
+              ) : (
+                <div>{image}</div>
+              )}
+              <div className="md:col-start-2">
+                <h3 className="text-xl md:text-2xl font-medium leading-snug tracking-[-0.015em]">
+                  {project.link ? (
+                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="text-link">
+                      {project.name}
+                    </a>
+                  ) : (
+                    project.name
+                  )}
+                </h3>
+                <p className="mt-3 max-w-[60ch] text-secondary">{project.description}</p>
+                <ul className="meta mt-4 flex flex-wrap gap-x-4 gap-y-1">
+                  {project.tech_stack.map((tech) => (
+                    <li key={tech}>{tech}</li>
                   ))}
-                </div>
+                </ul>
+                {project.github_url && (
+                  <a
+                    href={project.github_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.name} GitHub`}
+                    className="text-link mt-3 inline-block py-2 text-sm"
+                  >
+                    GitHub
+                  </a>
+                )}
               </div>
-            </a>
-          ))}
-        </div>
-      </div>
-      </div>
-    );
-  }
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

@@ -1,46 +1,147 @@
-/* @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap'); */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
+
+/* `optional` plus the preloads in index.html: text never swaps font after it is painted. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: optional;
+}
+
 @theme {
-    --color-light: #FBF5E5;
-    --color-dark: #212121;
-    --color-highlight: #EB5A3C;
-    --color-accent: #7E60BF;
-    --breakpoint-xs: 20rem;
-    --breakpoint-sm: 24rem;
+  --color-canvas: #0D0F0E;
+  --color-surface: #141714;
+  --color-ink: #E5E9E5;
+  --color-secondary: #9BA49C;
+  /* About 3.9:1 on canvas, so not for small text that has to be read. */
+  --color-muted: #68716A;
+  --color-line: #282E29;
+  --color-accent: #A3B8A0;
 
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 }
-html{
-    scroll-behavior: smooth;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  /* Clears the sticky navigation when jumping to a section. */
+  section[id] {
+    scroll-margin-top: 3.5rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-canvas);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
-body {
-    font-family: 'Montserrat', sans-serif;
-  }
 
-  .animate-marquee {
-    animation: marquee 20s linear infinite; /* Adjust duration as needed */
+@layer components {
+  .page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
   }
-  @media screen and (max-width: 768px) {
-    .animate-marquee {
-      animation: marquee 16s linear infinite; /* Adjust duration as needed */
-    }
-    
-  }
-  
-  @keyframes marquee {
-   to {
-      transform: translateX(-50%);
+  @media (width >= 48rem) {
+    .page {
+      padding-inline: 2.5rem;
     }
   }
 
-  .marquee-animation-pause {
-    animation-play-state: paused;
+  .section-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
-  .transform-style-3d {
-    transform-style: preserve-3d;
+
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-secondary);
   }
-  
-  .perspective {
-    perspective: 1000px;
+
+  .text-link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    text-decoration-color: var(--color-line);
+    transition: color 150ms ease-out, text-decoration-color 150ms ease-out;
   }
+  .text-link:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+
+  /* The page comes into focus once, when the app first mounts. */
+  .reveal {
+    filter: blur(8px);
+    opacity: 0.45;
+    transition: filter 700ms ease-out, opacity 700ms ease-out;
+  }
+  .reveal[data-ready="true"] {
+    filter: none;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      filter: none;
+      opacity: 1;
+      transition: none;
+    }
+  }
+
+  /* HTML written in the blog admin. Line breaks in it are paragraph breaks. */
+  .prose-post {
+    white-space: pre-line;
+    overflow-wrap: break-word;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--color-ink) 82%, var(--color-canvas));
+  }
+  .prose-post a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .prose-post :is(ul, ol) {
+    margin-block: 1rem 1.75rem;
+    padding-left: 1.25rem;
+    font-family: inherit !important;
+    line-height: inherit !important;
+  }
+  .prose-post ul { list-style: disc; }
+  .prose-post ol { list-style: decimal; }
+  .prose-post li + li { margin-top: 0.375rem; }
+  .prose-post li::marker { color: var(--color-muted); }
+}

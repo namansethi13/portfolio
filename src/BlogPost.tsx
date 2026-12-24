@@ -1,79 +1,71 @@
 import { useLoaderData } from "react-router-dom";
 import DOMPurify from 'dompurify';
-import { getMediaUrl } from "./services/service";
+import { getMediaUrl, PostDetail, Section } from "./services/service";
 
-function getSectionType(section: any) {
-   if (section.section_type === "image") {
-    return (
-        <div className="p-4 ">
-            <h2 className="text-2xl font-bold text-white mb-4 text-center md:text-left">
-                {section.section_title}
-            </h2>
-            <div className="flex justify-center items-center w-full">
-                <img
-                    src={getMediaUrl(section.image)}
-                    alt={section.alt_text || section.title}
-                    className="w-full max-w-screen-lg h-auto object-contain rounded-lg shadow-lg"
-                />
-            </div>
-        </div>
-    );
+// Posts mix plain line breaks, <br> and block tags. Turns <br> into a paragraph break and drops
+// the whitespace around block tags, so that .prose-post can show the remaining line breaks as is.
+function formatContent(content: string) {
+  const html = content
+    .replace(/\r\n?/g, "\n")
+    .replace(/\s*<br\s*\/?>\s*/gi, "\n\n")
+    .replace(/\s*(<\/?(?:ul|ol|li|p|div|blockquote|pre|h[1-6])\b[^>]*>)\s*/gi, "$1");
+  return DOMPurify.sanitize(html);
 }
 
-    if (section.section_type === "raw_content") {
-        return (
-            <div className="p-4">
-                <h2 className="text-2xl font-bold text-white mb-4">{section.section_title}</h2>
-                <p className="text-gray-300 text-justify [&_a]:text-blue-400 [&_a]:underline text-base md:text-lg lg:text-xl"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(section.content) }} />
-            </div>
-        );
-    }
+function PostSection({ section }: { section: Section }) {
+  const title = section.section_title && (
+    <h2 className="mb-4 text-2xl font-medium leading-snug tracking-[-0.02em]">{section.section_title}</h2>
+  );
 
-    if (section.section_type === "title"){
-        return (
-            <h1 className="text-2xl font-bold text-white mb-4">{section.section_title}</h1>
-        );
-    }
-    
-    if (section.section_type === "footer") {
-        return (
-            <footer className="text-gray-400 text-left mt-8 w-full max-w-[1600px] p-4 bg-black">
-                <p>{section.content}</p>
-            </footer>
-        );
-    }
-    return null;
+  switch (section.section_type) {
+    case "image":
+      return (
+        <div className="max-w-4xl">
+          {title}
+          {section.image && (
+            <img
+              src={getMediaUrl(section.image)}
+              alt={section.alt_text || section.section_title || ""}
+              className="h-auto max-w-full rounded-sm border border-line"
+            />
+          )}
+        </div>
+      );
+    case "raw_content":
+      return (
+        <div className="max-w-[44rem]">
+          {title}
+          <div className="prose-post" dangerouslySetInnerHTML={{ __html: formatContent(section.content ?? "") }} />
+        </div>
+      );
+    case "title":
+      return title;
+    case "footer":
+      return (
+        <footer className="max-w-[44rem] whitespace-pre-line border-t border-line pt-8 text-secondary">
+          {section.content}
+        </footer>
+      );
+    default:
+      return null;
+  }
 }
 
 export default function BlogPost() {
-    const [error, post] = useLoaderData();
-    post.sections = post.sections.sort((a: any, b: any) => {
-        if (a.order && b.order) {
-            return a.order - b.order;
-        }
-        return 0;
-    });
-    return (
-        <div className="flex flex-col">
-            <h1 className="text-4xl md:text-5xl font-bold text-white text-center mb-12 mt-16">{post.title}</h1>
-            {error ? (
-                <div className="text-red-500 text-center">Error loading post</div>
-            ) : !post ? (
-                <div className="text-gray-500 text-center">Post not available</div>
-            ) : (
-                post.sections.map((section: any, idx: number) => (
-                    <div key={idx} className="w-full p-4 max-w-[1600px] flex flex-col justify-center items-center">
+  const [error, post] = useLoaderData() as [boolean, PostDetail | null];
 
-                    {section.title && (
-                    <h1 className="text-2xl font-bold text-white mb-4">{section.title}</h1>
-                    )}
+  if (error || !post) return <p className="text-secondary">Error loading post</p>;
 
-                        {getSectionType(section)}
-                    </div>
+  const sections = [...post.sections].sort((a, b) => a.order - b.order);
 
-                ))
-            )}
-        </div>
-    );
+  return (
+    <article>
+      <h1 className="mb-10 md:mb-14 max-w-4xl text-3xl md:text-5xl font-medium leading-[1.12] tracking-[-0.03em]">{post.title}</h1>
+      <div className="space-y-10 md:space-y-12">
+        {sections.map((section) => (
+          <PostSection key={section.id} section={section} />
+        ))}
+      </div>
+    </article>
+  );
 }

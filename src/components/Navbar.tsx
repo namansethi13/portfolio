@@ -1,98 +1,61 @@
-import {FontAwesomeIcon} from  '@fortawesome/react-fontawesome'
-import { faHouse, faBriefcase, faKeyboard, faGraduationCap, faPen } from '@fortawesome/free-solid-svg-icons'
-import { useState , useEffect, useRef } from 'react'
-    
-function Navbar(){
-    let navLinks = [{name: "About me", href: "/#hero" , icon: faHouse},
-        {name: "Experience", href: "/#experience", icon: faBriefcase},
-        {name: "Projects", href: "/#projects", icon: faKeyboard },
-        {name: "Education", href: "/#education", icon: faGraduationCap},
-        {name: "Blog", href: "/blog", icon: faPen}
-    ]
-    let [selected , setSelected] = useState(0)
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
-    const navElement = useRef<HTMLDivElement>(null)
+const navLinks = [
+  { name: "About me", href: "/#hero" },
+  { name: "Experience", href: "/#experience" },
+  { name: "Projects", href: "/#projects" },
+  { name: "Education", href: "/#education" },
+  { name: "Blog", href: "/blog" },
+]
 
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollPosition = window.scrollY;
-            const triggerPoint = 100;
-            const maxOpacity = 0.8;
-            const minOpacity = 0.2;
+// The last linked section that has reached the upper part of the window.
+function currentSection() {
+  const { scrollY, innerHeight } = window
+  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return "/#education"
+  let current = "/#hero"
+  for (const { href } of navLinks) {
+    const section = document.getElementById(href.slice(2))
+    if (section && section.getBoundingClientRect().top <= innerHeight * 0.35) current = href
+  }
+  return current
+}
 
-            let newOpacity = 0;
+function Navbar() {
+  const onBlog = useLocation().pathname.startsWith("/blog")
+  const [section, setSection] = useState("/#hero")
 
-            if(scrollPosition > triggerPoint){
-                newOpacity = Math.min((scrollPosition - triggerPoint) / triggerPoint, maxOpacity)
-                newOpacity = Math.max(newOpacity, minOpacity)
-            }
-            else{
-                newOpacity = 0.2
-            }
+  useEffect(() => {
+    if (onBlog) return
+    const update = () => setSection(currentSection())
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
+  }, [onBlog])
 
-            navElement.current?.style.setProperty("background-color", `rgba(0,0,0,${newOpacity})`)
-        }
-    handleScroll()
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-    
-    } , [])
+  const current = onBlog ? "/blog" : section
 
-        
-
-
-
-
-
-
-  
-    return(
-       <nav className="flex justify-between lg:bg-slate-100 bg-dark text-light p-4 fixed w-full max-w-screen-xl mx-auto lg:top-0 z-50 h-20 bottom-0 rounded-b-2xl" ref={navElement}>
-            <img src="/profilex.png" alt="" className="lg:ml-32 hidden xl:block" />
-
-
-            <ul className="justify-between gap-4 items-center text-lg hidden lg:flex">
-                {navLinks.map(({name , href}, index) => (
-                    <a href={href} onClick={() => setSelected(index)}
-                    className=
-                    { `rounded-full p-4 relative text-2xl md:text-xl ${
-                        selected === index 
-                        ? "text-black bg-white border-4"
-                        : ""
-                    }`} key={index}>
-                    <li className="inline-block mx-4" key={name}>{name}</li>
-                    </a>
-                ))}
-            </ul>
-
-            <div className="lg:hidden flex items-center w-full">
-                <ul className="flex items-center gap-4 justify-between w-full">
-                    {navLinks.map(({name , href, icon} , index) => (
-                        <div className='flex flex-col items-center sm:gap-1 xs:gap-0' key={`mobile-${index}`}>
-
-                        <a href={href} onClick={() => setSelected(index)} className=
-                        { `rounded-full p-4 relative transition-all duration-100 ${
-                            selected === index 
-                            ? "text-black bg-white border-4 bottom-8 mix-blend-difference"
-                            : ""
-                        }`} key={`mobile-${index}`}>
-                        <FontAwesomeIcon icon={icon} className="text-[0.8rem] sm:text-xl" />
-                        </a>
-                        {selected === index ? <p className="absolute bottom-0 text-center w-full">{name}</p> : null}
-                        </div>
-                        
-                        
-                    ))}
-                </ul>
-                
-                
-            </div>
-
-
-        </nav>
-
-    )
-
+  return (
+    <nav className="sticky top-0 z-50 bg-canvas border-b border-line">
+      <ul className="page flex justify-between sm:justify-start sm:gap-8 overflow-x-auto text-[0.8125rem] sm:text-sm">
+        {navLinks.map(({ name, href }) => (
+          <li key={href} className="shrink-0">
+            <a
+              href={href}
+              aria-current={current === href ? (onBlog ? "page" : "location") : undefined}
+              className="flex h-12 items-center border-b border-transparent text-secondary hover:text-ink aria-[current]:border-accent aria-[current]:text-ink transition-colors duration-150 -outline-offset-2"
+            >
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
 }
 
 export default Navbar;

@@ -17,17 +17,50 @@ async function handleResponse<T>(response: Response): Promise<FetchResult<T>> {
   return { error, data };
 }
 
-export async function fetchBlogPosts<T = any>(): Promise<FetchResult<T>> {
+export interface Post {
+  id: number;
+  title: string;
+  description: string;
+  created_date: string;
+  thumbnail: string | null;
+  url: string;
+}
+
+export interface Section {
+  id: number;
+  section_type: "title" | "raw_content" | "image" | "footer";
+  section_title: string | null;
+  content: string | null;
+  image: string | null;
+  alt_text: string | null;
+  order: number;
+}
+
+export interface PostDetail extends Post {
+  sections: Section[];
+}
+
+export interface Profile {
+  name: string;
+  tagline: string;
+  email: string;
+  linkedin_url: string;
+  github_url: string;
+  twitter_url: string;
+  resume_url: string;
+}
+
+export async function fetchBlogPosts(): Promise<FetchResult<Post[]>> {
   const response = await fetch(`${API_BASE_URL}/blog/`);
   return handleResponse(response);
 }
 
-export async function fetchBlogPost<T = any>(id: string): Promise<FetchResult<T>> {
+export async function fetchBlogPost(id: string): Promise<FetchResult<PostDetail>> {
   const response = await fetch(`${API_BASE_URL}/blog/${id}`);
   return handleResponse(response);
 }
 
-export async function fetchProfile<T = any>(): Promise<FetchResult<T>> {
+export async function fetchProfile(): Promise<FetchResult<Profile>> {
   const response = await fetch(`${API_BASE_URL}/profile/`);
   return handleResponse(response);
 }

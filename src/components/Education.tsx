@@ -2,26 +2,27 @@ import { fetchEducation } from "../services/service";
 import { useApiList } from "../hooks/useApiList";
 import ListStatus from "./ListStatus";
 
-  
-  export default function Education() {
-    const { items: education, status } = useApiList(fetchEducation);
+export default function Education() {
+  const { items: education, status } = useApiList(fetchEducation);
 
-    return (
-        <div className="bg-gradient-to-r w-full h-full  overflow-hidden " id="education">
-      <div className="mt-16 w-full max-w-4xl mx-auto px-6 ">
-        <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-12">Education</h2>
+  return (
+    <section id="education" className="grid gap-x-10 gap-y-8 lg:grid-cols-[1fr_2fr] border-t border-line pt-12 pb-16 md:pt-16 md:pb-24">
+      <h2 className="section-title">Education</h2>
+      <div>
         <ListStatus status={status} />
-        <div className="space-y-6">
+        <ul className="space-y-10">
           {education.map((edu) => (
-            <div key={edu.id} className="bg-black p-6 rounded-lg shadow-lg">
-              <h3 className="text-xl md:text-2xl font-semibold text-highlight">{edu.degree}</h3>
-              <p className="text-gray-300 mt-1">{edu.institution}</p>
-              {edu.cgpa && <p className="text-gray-300 mt-1">CGPA: {edu.cgpa}</p>}
-              <p className="text-gray-400 mt-1">{edu.period}</p>
-            </div>
+            <li key={edu.id}>
+              <h3 className="text-lg font-medium leading-snug">{edu.degree}</h3>
+              <p className="text-secondary">{edu.institution}</p>
+              <p className="meta mt-2 flex flex-wrap gap-x-6">
+                <span>{edu.period}</span>
+                {edu.cgpa && <span>CGPA: {edu.cgpa}</span>}
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-      </div>
-    );
-  }
+    </section>
+  );
+}
