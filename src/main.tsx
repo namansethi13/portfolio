@@ -14,6 +14,7 @@ import BlogPost from './BlogPost.tsx';
 import BlogError from './BlogError.tsx';
 import ListStatus from './components/ListStatus';
 import Reveal from './components/Reveal';
+import SshPill from './components/SshPill';
 import { fetchBlogPosts, fetchBlogPost } from './services/service';
 async function load_posts(){
   const { error, data } = await fetchBlogPosts();
@@ -62,5 +63,6 @@ root.render(
     <Reveal>
       <RouterProvider router={router} />
     </Reveal>
+    <SshPill />
   </StrictMode>
 );
