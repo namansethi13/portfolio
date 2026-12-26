@@ -1,4 +1,5 @@
 import CTA from "./CTA";
+import { contactEmail } from "../contact";
 import { useState, useEffect } from "react";
 import { fetchProfile, Profile } from "../services/service";
 
@@ -60,8 +61,10 @@ function Hero() {
         <p className="mt-6 max-w-[54ch] min-h-[7.5rem] sm:min-h-[5.5rem] text-lg leading-relaxed text-secondary">
           {profile?.tagline}
         </p>
-        <div className="mt-6 flex flex-wrap items-baseline gap-x-6 min-h-[5.5rem] sm:min-h-11">
-          {profile?.email && <CTA text="Contact Me!" href={`mailto:${profile.email}`} />}
+        <div className="mt-8">
+          <CTA text="Contact Me!" email={profile?.email || contactEmail} />
+        </div>
+        <div className="mt-10 flex flex-wrap items-baseline gap-x-6 min-h-11">
           {socialLinks.map(({ name, href }) => (
             <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="text-link inline-block py-2">
               {name}

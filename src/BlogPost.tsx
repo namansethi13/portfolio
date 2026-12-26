@@ -20,7 +20,7 @@ function PostSection({ section }: { section: Section }) {
   switch (section.section_type) {
     case "image":
       return (
-        <div className="max-w-4xl">
+        <div>
           {title}
           {section.image && (
             <img
@@ -33,7 +33,7 @@ function PostSection({ section }: { section: Section }) {
       );
     case "raw_content":
       return (
-        <div className="max-w-[44rem]">
+        <div>
           {title}
           <div className="prose-post" dangerouslySetInnerHTML={{ __html: formatContent(section.content ?? "") }} />
         </div>
@@ -42,7 +42,7 @@ function PostSection({ section }: { section: Section }) {
       return title;
     case "footer":
       return (
-        <footer className="max-w-[44rem] whitespace-pre-line border-t border-line pt-8 text-secondary">
+        <footer className="whitespace-pre-line border-t border-line pt-8 text-secondary">
           {section.content}
         </footer>
       );
@@ -59,8 +59,8 @@ export default function BlogPost() {
   const sections = [...post.sections].sort((a, b) => a.order - b.order);
 
   return (
-    <article>
-      <h1 className="mb-10 md:mb-14 max-w-4xl text-3xl md:text-5xl font-medium leading-[1.12] tracking-[-0.03em]">{post.title}</h1>
+    <article className="mx-auto max-w-[44rem]">
+      <h1 className="mb-10 md:mb-14 text-3xl md:text-5xl font-medium leading-[1.12] tracking-[-0.03em]">{post.title}</h1>
       <div className="space-y-10 md:space-y-12">
         {sections.map((section) => (
           <PostSection key={section.id} section={section} />

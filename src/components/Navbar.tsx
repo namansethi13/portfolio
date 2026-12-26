@@ -41,7 +41,16 @@ function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 bg-canvas border-b border-line">
-      <ul className="page flex justify-between sm:justify-start sm:gap-8 overflow-x-auto text-[0.8125rem] sm:text-sm">
+      <ul className="page flex justify-between gap-2 sm:justify-start sm:gap-8 overflow-x-auto text-[0.8125rem] sm:text-sm">
+        <li className="shrink-0 sm:mr-auto">
+          <a
+            href="/#hero"
+            aria-label="Naman Sethi, home"
+            className="flex h-12 items-center font-semibold tracking-tight text-ink hover:text-accent transition-colors duration-150 -outline-offset-2 sm:text-base"
+          >
+            N.S.
+          </a>
+        </li>
         {navLinks.map(({ name, href }) => (
           <li key={href} className="shrink-0">
             <a

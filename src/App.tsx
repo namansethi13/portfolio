@@ -7,6 +7,7 @@ import Education from './components/Education'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import CTA from './components/CTA'
+import { contactEmail } from './contact'
 import { useHashTarget } from './hooks/useHashTarget'
 
 function App() {
@@ -22,7 +23,7 @@ function App() {
         <Projects />
         <Education />
         <div className="border-t border-line py-16 md:py-24">
-          <CTA text="Contact Me!" href="mailto:namansethi1328@gmail.com" className="text-2xl md:text-3xl font-medium tracking-tight" />
+          <CTA text="Contact Me!" email={contactEmail} centered />
         </div>
       </main>
       <Footer />
