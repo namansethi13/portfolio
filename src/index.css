@@ -23,6 +23,8 @@
   --color-muted: #68716A;
   --color-line: #282E29;
   --color-accent: #A3B8A0;
+  /* A brighter accent, for the one thing that should be noticed. */
+  --color-signal: #8FD19A;
 
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
@@ -117,6 +119,21 @@
       filter: none;
       opacity: 1;
       transition: none;
+    }
+  }
+
+  /* Pulses like a notification dot for 6 seconds, then stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .attention {
+      animation: attention 1.5s ease-out 0.8s 4;
+    }
+  }
+  @keyframes attention {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 55%, transparent);
+    }
+    80%, to {
+      box-shadow: 0 0 0 12px transparent;
     }
   }
 
