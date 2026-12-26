@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/go/:path*",
+      "destination": "https://blog.62-238-105-159.sslip.io/go/:path*",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/" }
   ]
