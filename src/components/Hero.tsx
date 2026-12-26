@@ -2,7 +2,7 @@ import CTA from "./CTA";
 import { useState, useEffect } from "react";
 import { fetchProfile, Profile } from "../services/service";
 
-const portraits = ["/profilex.png", "/animated-profilex.png"];
+const portraits = ["/portrait.jpg", "/animated-profilex.png"];
 
 function Hero() {
   const [portrait, setPortrait] = useState(0);
